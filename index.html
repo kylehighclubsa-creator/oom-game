@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1420">
+<title>OOM vs DECEMBER+</title>
+<meta name="description" content="December prices have come alive. Oom has had enough. A free retro game from KHC.">
+<meta property="og:title" content="OOM vs DECEMBER+">
+<meta property="og:url" content="https://oom.qrclub.co.za">
+<meta property="og:description" content="December prices have come alive. Oom has had enough. A free retro game from KHC.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23fef37c'/%3E%3Crect x='4' y='3' width='8' height='9' fill='%23ecb48a'/%3E%3Crect x='3' y='5' width='2' height='4' fill='%23a2a2a2'/%3E%3Crect x='7' y='6' width='1' height='2' fill='%231a1420'/%3E%3Crect x='10' y='6' width='1' height='2' fill='%231a1420'/%3E%3Crect x='5' y='9' width='7' height='2' fill='%235a3418'/%3E%3Crect x='4' y='12' width='8' height='4' fill='%23d9c27a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="screen" width="240" height="160" aria-label="OOM game screen"></canvas>
+</div>
+
+<div id="rotate" aria-live="polite">
+  <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4" fill="none" stroke="#fef37c" stroke-width="4"/><path d="M14 56 a22 22 0 0 0 36 0" fill="none" stroke="#f01a80" stroke-width="4"/><path d="M50 50 l2 8 l-8 -1" fill="#f01a80"/></svg>
+  <p>Turn your phone sideways to play</p>
+</div>
+
+<div id="touch" aria-hidden="true">
+  <div id="stick"><div id="nub"></div></div>
+  <button data-act="start" class="b pause">II</button>
+  <div id="btns">
+    <button data-act="d" class="b">D<small></small></button>
+    <button data-act="c" class="b">C<small></small></button>
+    <button data-act="b" class="b">B<small></small></button>
+    <button data-act="a" class="b big">A<small></small></button>
+  </div>
+</div>
+
+<p id="help">Settings, sound and controls: the gear in the top-right corner</p>
+
+<button id="gear" aria-label="Settings" title="Settings">
+  <svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M7 1h2v2h2V2h1v1h1v1h-1v2h2v2h-2v2h1v1h-1v1h-1v-1H9v2H7v-2H5v1H4v-1H3v-1h1V9H2V7h2V5H3V4h1V3h1v1h2zm0 4v1H6v4h1v1h2v-1h1V6H9V5z"/></svg>
+</button>
+
+<a id="payfwd" href="https://pay.ikhokha.com/qrco/mpr/payitforward" target="_blank" rel="noopener">Pay it forward <span aria-hidden="true">&#8599;</span></a>
+
+<div id="thanks" role="dialog" aria-modal="true" aria-labelledby="thanks-title" hidden>
+  <div class="panel">
+    <h2 id="thanks-title">THANK YOU FOR PLAYING OOM</h2>
+    <p>OOM is free, and it stays free.</p>
+    <p>If it gave you a laugh, you can pay it forward. Whatever you put in helps keep the next drop coming.</p>
+    <div class="row">
+      <a class="go" href="https://pay.ikhokha.com/qrco/mpr/payitforward" target="_blank" rel="noopener">Pay it forward <span aria-hidden="true">&#8599;</span></a>
+      <button id="thanks-close" class="later">Maybe later</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="set-title" hidden>
+  <div class="panel">
+    <div class="top"><h2 id="set-title">SETTINGS</h2><button id="set-close" aria-label="Close settings">X</button></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="sound" aria-selected="true">SOUND</button>
+      <button role="tab" data-tab="controls">CONTROLS</button>
+      <button role="tab" data-tab="about">ABOUT</button>
+    </div>
+    <section data-pane="sound">
+      <label class="row"><input type="checkbox" id="set-music"> Music</label>
+      <label class="row"><input type="checkbox" id="set-sfx"> Sound effects</label>
+      <label class="row col">Volume <input type="range" id="set-vol" min="0" max="100" step="5"></label>
+      <p class="note">Press M any time to mute everything.</p>
+    </section>
+    <section data-pane="controls" hidden>
+      <p class="note" style="margin-top:0">Click a box, then press the key or controller button you want (for directions you can also push the stick). Esc cancels.</p>
+      <table class="binds">
+        <thead><tr><th>Button</th><th>Keyboard</th><th>Controller</th></tr></thead>
+        <tbody id="bind-rows"></tbody>
+      </table>
+      <label class="row">Controller moves with
+        <select id="pad-dirs">
+          <option value="both">D-pad and analog stick</option>
+          <option value="dpad">D-pad only</option>
+          <option value="stick">Analog stick only</option>
+          <option value="custom" disabled>Custom (set below)</option>
+        </select>
+      </label>
+      <button id="bind-reset" class="wide">Reset to defaults</button>
+      <h3>What the buttons do</h3>
+      <table>
+        <thead><tr><th></th><th>Dag 1</th><th>Dag 2</th><th>Dag 3</th></tr></thead>
+        <tbody>
+          <tr><td>Pad / stick</td><td>Walk</td><td>Dodge, up swims</td><td>Steer (up gas, down brake)</td></tr>
+          <tr><td>A</td><td>Punch (3-hit combo)</td><td>Swim stroke</td><td>Gas</td></tr>
+          <tr><td>B</td><td>Kick</td><td>Dive</td><td>Brake</td></tr>
+          <tr><td>C</td><td>Jump (then B: Padda Sprong)</td><td>Swim stroke</td><td>Hooter</td></tr>
+          <tr><td>D</td><td colspan="3">Power up when LEKKER is full, then press again for the special</td></tr>
+          <tr><td>Start</td><td colspan="3">Pause</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Vetkoeks are eaten automatically when Oom gets hurt. M mutes. Select on a controller opens Settings. Clicking or tapping the game screen starts, skips story text and unpauses.</p>
+    </section>
+    <section data-pane="about" hidden>
+      <h3>OOM</h3>
+      <p>A small game about big December problems, questionable driving decisions and the general state of affairs.</p>
+      <p>Made by me, Kyle Ludwick. Against my better judgement.<br>Built with caffeine, stubbornness and an unreasonable amount of time spent making things move around on a screen.</p>
+      <p>A free game and a KHC drop. For more visit <a href="https://khc.qrclub.co.za" target="_blank" rel="noopener">khc.qrclub.co.za</a></p>
+      <p>The art and music are placeholders. The questionable life choices are final.</p>
+    </section>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
